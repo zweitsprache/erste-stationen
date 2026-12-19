@@ -8,10 +8,10 @@ PROJ = HIER.parent
 AUDIO_QUELLE = PROJ / "Material" / "Einheit_1" / "audio"
 
 # Pfad auf der Website, Audiodatei, Titel, Stufe (0 = keine)
+# Pfad auf der Website, Audiodatei(en), Titel, Stufe (0 = keine). Eine Liste von Dateien = Seite mit einem Player pro Spur (nummeriert wie auf dem Blatt)
+DIALOGE_ANZAHL = {1: 6, 2: 2, 3: 2}
 AUDIOS = [
-    ("e1/dialoge-1", "01-02.21.01_dialoge.mp3", "Hallo! – Guten Tag!", 1),
-    ("e1/dialoge-2", "01-02.21.02_dialoge.mp3", "Hallo! – Guten Tag!", 2),
-    ("e1/dialoge-3", "01-02.21.03_dialoge.mp3", "Hallo! – Guten Tag!", 3),
+    *[(f"e1/dialoge-{n}", [f"01-02.21.0{n}_dialog_{k}.mp3" for k in range(1, DIALOGE_ANZAHL[n] + 1)], "Hallo! – Guten Tag!", n) for n in (1, 2, 3)],
     ("e1/sie-oder-du-1", "01-00.54.01_sie_oder_du.mp3", "Sie oder du?", 1),
     ("e1/sie-oder-du-2", "01-00.54.02_sie_oder_du.mp3", "Sie oder du?", 2),
     ("e1/sie-oder-du-3", "01-00.54.03_sie_oder_du.mp3", "Sie oder du?", 3),
@@ -34,6 +34,11 @@ h1 { font-size: 30px; font-weight: 700; margin: 40px 0 6px; line-height: 1.15; }
 .zeit { font-size: 18px; color: #5A6878; text-align: center; }
 .nochmal { margin: 28px auto 0; font: inherit; font-size: 19px; padding: 12px 22px; border-radius: 30px; border: 2px solid #1E2A3A; background: #fff; color: #1E2A3A; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 .nochmal svg { width: 22px; height: 22px; }
+.spur { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #DCE3EA; }
+.nr { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #1E2A3A; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.knopf.klein { margin: 0; width: 64px; height: 64px; flex: none; } .knopf.klein svg { width: 30px; height: 30px; }
+.spur .leiste { flex: 1; margin: 0; } .spuren { margin-top: 12px; }
+h2 { font-size: 22px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 1.5px solid #8C99A6; }
 ul { list-style: none; padding: 0; margin: 24px 0 0; } li a { display: flex; justify-content: space-between; padding: 16px 4px; border-bottom: 1px solid #DCE3EA; color: inherit; text-decoration: none; font-size: 20px; }
 """
 PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
@@ -65,6 +70,21 @@ a.ontimeupdate=()=>{{b.style.width=(a.currentTime/a.duration*100||0)+'%'; z.text
 a.onloadedmetadata=a.ontimeupdate;
 </script>""")
 
+def mehrspur(titel, stufe, dateien):
+    # Zwischentitel wie auf dem Blatt: zuerst die Dialoge per du, dann per Sie (gleich viele)
+    titel_bei = {0: "per du", len(dateien) // 2: "per Sie"}
+    zeilen = "".join((f'<h2>{titel_bei[i - 1]}</h2>' if i - 1 in titel_bei else '') + f'''<div class="spur"><span class="nr">{i}</span><button class="knopf klein" data-i="{i - 1}" aria-label="Dialog {i} abspielen">{PLAY}</button>
+<div class="leiste"><div></div></div><audio src="/audio/{d}" preload="metadata"></audio></div>''' for i, d in enumerate(dateien, 1))
+    return seite(titel, f"""<h1>{html.escape(titel)}</h1><div class="stufe">{punkte(stufe)}</div><div class="spuren">{zeilen}</div>
+<script>
+const PLAY={PLAY!r}, PAUSE={PAUSE!r};
+const spuren=[...document.querySelectorAll('.spur')];
+spuren.forEach(s=>{{ const a=s.querySelector('audio'), k=s.querySelector('button'), b=s.querySelector('.leiste div');
+  k.onclick=()=>{{ if(a.paused){{ spuren.forEach(x=>{{const y=x.querySelector('audio'); if(y!==a){{y.pause(); y.currentTime=0;}}}}); a.currentTime=a.ended?0:a.currentTime; a.play(); }} else a.pause(); }};
+  a.onplay=()=>k.innerHTML=PAUSE; a.onpause=()=>k.innerHTML=PLAY; a.onended=()=>{{k.innerHTML=PLAY; b.style.width='0';}};
+  a.ontimeupdate=()=>b.style.width=(a.currentTime/a.duration*100||0)+'%'; }});
+</script>""")
+
 if __name__ == "__main__":
     (HIER / "audio").mkdir(exist_ok=True); (HIER / "schrift").mkdir(exist_ok=True)
     shutil.copy(PROJ / "Material/Einheit_1/schrift/Outfit-Variable.ttf", HIER / "schrift")
@@ -72,10 +92,12 @@ if __name__ == "__main__":
     shutil.copy(PROJ / "Stilsystem/logo/stationen_logo.svg", HIER / "logo.svg")
     (HIER / "stil.css").write_text(CSS)
     liste = []
+    for alt in (HIER / "audio").glob("*.mp3"): alt.unlink()
     for pfad, datei, titel, stufe in AUDIOS:
-        shutil.copy(AUDIO_QUELLE / datei, HIER / "audio" / datei)
+        dateien = datei if isinstance(datei, list) else [datei]
+        for x in dateien: shutil.copy(AUDIO_QUELLE / x, HIER / "audio" / x)
         d = HIER / pfad; d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(player(titel, stufe, datei))
+        (d / "index.html").write_text(mehrspur(titel, stufe, dateien) if isinstance(datei, list) else player(titel, stufe, datei))
         liste.append(f'<li><a href="/{pfad}/"><span>{html.escape(titel)}</span><span class="stufe">{punkte(stufe)}</span></a></li>')
     (HIER / "index.html").write_text(seite("Erste Stationen · Audios", "<h1>Audios</h1><div>Einheit 1</div><ul>" + "".join(liste) + "</ul>"))
     print(f"ok: {len(AUDIOS)} Player-Seiten")
