@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Hallo! – Guten Tag!</title>
+<link rel="stylesheet" href="/stil.css"></head><body><main>
+<header><img src="/logo.svg" alt=""></header><h1>Hallo! – Guten Tag!</h1><div class="stufe">●○○</div>
+<button class="knopf" id="knopf" aria-label="Abspielen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+<div class="leiste"><div id="balken"></div></div><div class="zeit" id="zeit">0:00</div>
+<button class="nochmal" id="nochmal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Noch einmal</span></button>
+<audio id="a" src="/audio/01-02.21.01_dialoge.mp3" preload="metadata"></audio>
+<script>
+const a=document.getElementById('a'), k=document.getElementById('knopf'), b=document.getElementById('balken'), z=document.getElementById('zeit');
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>', PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>';
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+k.onclick=()=>a.paused?a.play():a.pause();
+document.getElementById('nochmal').onclick=()=>{a.currentTime=0;a.play();};
+a.onplay=()=>k.innerHTML=PAUSE; a.onpause=a.onended=()=>k.innerHTML=PLAY;
+a.ontimeupdate=()=>{b.style.width=(a.currentTime/a.duration*100||0)+'%'; z.textContent=mmss(a.currentTime)+' / '+mmss(a.duration||0);};
+a.onloadedmetadata=a.ontimeupdate;
+</script></main></body></html>
