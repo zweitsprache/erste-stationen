@@ -1,21 +1,21 @@
 
 @font-face { font-family: "Outfit"; src: url("/schrift/Outfit-Variable.ttf") format("truetype"); font-weight: 100 900; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Outfit", system-ui, sans-serif; color: #1E2A3A; background: #F5F7F9; }
+body { margin: 0; font-family: "Outfit", system-ui, sans-serif; color: #07304B; background: #F5F7F9; }
 main { max-width: 520px; margin: 0 auto; padding: 32px 24px 48px; min-height: 100vh; display: flex; flex-direction: column; }
 header { display: flex; justify-content: flex-end; } header img { height: 34px; }
 h1 { font-size: 30px; font-weight: 700; margin: 40px 0 6px; line-height: 1.15; }
-.stufe { font-size: 22px; letter-spacing: 3px; color: #1E2A3A; }
-.knopf { margin: 48px auto 20px; width: 190px; height: 190px; border-radius: 50%; border: 0; background: #1E2A3A; color: #fff;
+.stufe { font-size: 22px; letter-spacing: 3px; color: #07304B; }
+.knopf { margin: 48px auto 20px; width: 190px; height: 190px; border-radius: 50%; border: 0; background: #07304B; color: #fff;
          display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .knopf svg { width: 86px; height: 86px; } .knopf:active { transform: scale(.97); }
 .leiste { height: 8px; background: #DCE3EA; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; }
 .leiste div { height: 100%; width: 0; background: #0092D0; }
 .zeit { font-size: 18px; color: #5A6878; text-align: center; }
-.nochmal { margin: 28px auto 0; font: inherit; font-size: 19px; padding: 12px 22px; border-radius: 30px; border: 2px solid #1E2A3A; background: #fff; color: #1E2A3A; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.nochmal { margin: 28px auto 0; font: inherit; font-size: 19px; padding: 12px 22px; border-radius: 30px; border: 2px solid #07304B; background: #fff; color: #07304B; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 .nochmal svg { width: 22px; height: 22px; }
 .spur { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #DCE3EA; }
-.nr { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #1E2A3A; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.nr { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #07304B; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
 .knopf.klein { margin: 0; width: 64px; height: 64px; flex: none; } .knopf.klein svg { width: 30px; height: 30px; }
 .spur .leiste { flex: 1; margin: 0; } .spuren { margin-top: 12px; }
 h2 { font-size: 22px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 1.5px solid #8C99A6; }

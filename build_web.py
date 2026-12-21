@@ -9,7 +9,7 @@ AUDIO_QUELLE = PROJ / "Material" / "Einheit_1" / "audio"
 
 # Pfad auf der Website, Audiodatei, Titel, Stufe (0 = keine)
 # Pfad auf der Website, Audiodatei(en), Titel, Stufe (0 = keine). Eine Liste von Dateien = Seite mit einem Player pro Spur (nummeriert wie auf dem Blatt)
-DIALOGE_ANZAHL = {1: 6, 2: 2, 3: 2}
+DIALOGE_ANZAHL = {1: 8, 2: 2, 3: 2}
 AUDIOS = [
     *[(f"e1/dialoge-{n}", [f"01-02.21.0{n}_dialog_{k}.mp3" for k in range(1, DIALOGE_ANZAHL[n] + 1)], "Hallo! – Guten Tag!", n) for n in (1, 2, 3)],
     ("e1/sie-oder-du-1", "01-00.54.01_sie_oder_du.mp3", "Sie oder du?", 1),
@@ -21,21 +21,21 @@ AUDIOS = [
 CSS = """
 @font-face { font-family: "Outfit"; src: url("/schrift/Outfit-Variable.ttf") format("truetype"); font-weight: 100 900; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Outfit", system-ui, sans-serif; color: #1E2A3A; background: #F5F7F9; }
+body { margin: 0; font-family: "Outfit", system-ui, sans-serif; color: #07304B; background: #F5F7F9; }
 main { max-width: 520px; margin: 0 auto; padding: 32px 24px 48px; min-height: 100vh; display: flex; flex-direction: column; }
 header { display: flex; justify-content: flex-end; } header img { height: 34px; }
 h1 { font-size: 30px; font-weight: 700; margin: 40px 0 6px; line-height: 1.15; }
-.stufe { font-size: 22px; letter-spacing: 3px; color: #1E2A3A; }
-.knopf { margin: 48px auto 20px; width: 190px; height: 190px; border-radius: 50%; border: 0; background: #1E2A3A; color: #fff;
+.stufe { font-size: 22px; letter-spacing: 3px; color: #07304B; }
+.knopf { margin: 48px auto 20px; width: 190px; height: 190px; border-radius: 50%; border: 0; background: #07304B; color: #fff;
          display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .knopf svg { width: 86px; height: 86px; } .knopf:active { transform: scale(.97); }
 .leiste { height: 8px; background: #DCE3EA; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; }
 .leiste div { height: 100%; width: 0; background: #0092D0; }
 .zeit { font-size: 18px; color: #5A6878; text-align: center; }
-.nochmal { margin: 28px auto 0; font: inherit; font-size: 19px; padding: 12px 22px; border-radius: 30px; border: 2px solid #1E2A3A; background: #fff; color: #1E2A3A; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.nochmal { margin: 28px auto 0; font: inherit; font-size: 19px; padding: 12px 22px; border-radius: 30px; border: 2px solid #07304B; background: #fff; color: #07304B; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 .nochmal svg { width: 22px; height: 22px; }
 .spur { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid #DCE3EA; }
-.nr { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #1E2A3A; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.nr { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #07304B; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; }
 .knopf.klein { margin: 0; width: 64px; height: 64px; flex: none; } .knopf.klein svg { width: 30px; height: 30px; }
 .spur .leiste { flex: 1; margin: 0; } .spuren { margin-top: 12px; }
 h2 { font-size: 22px; margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 1.5px solid #8C99A6; }
@@ -72,7 +72,7 @@ a.onloadedmetadata=a.ontimeupdate;
 
 def mehrspur(titel, stufe, dateien):
     # Zwischentitel wie auf dem Blatt: zuerst die Dialoge per du, dann per Sie (gleich viele)
-    titel_bei = {0: "per du", len(dateien) // 2: "per Sie"}
+    titel_bei = {0: "du | informell", len(dateien) // 2: "Sie | formell"}
     zeilen = "".join((f'<h2>{titel_bei[i - 1]}</h2>' if i - 1 in titel_bei else '') + f'''<div class="spur"><span class="nr">{i}</span><button class="knopf klein" data-i="{i - 1}" aria-label="Dialog {i} abspielen">{PLAY}</button>
 <div class="leiste"><div></div></div><audio src="/audio/{d}" preload="metadata"></audio></div>''' for i, d in enumerate(dateien, 1))
     return seite(titel, f"""<h1>{html.escape(titel)}</h1><div class="stufe">{punkte(stufe)}</div><div class="spuren">{zeilen}</div>
