@@ -14,7 +14,7 @@ AUDIOS = [
     ("e1/sie-oder-du-1", [f"01-00.54.01_sie_oder_du_{k}.mp3" for k in range(1, 9)], "Sie oder du?", 1, "Einheit 1 | Station 7"),
     ("e1/sie-oder-du-2", [f"01-00.54.02_sie_oder_du_{k}.mp3" for k in range(1, 9)], "Sie oder du?", 2, "Einheit 1 | Station 7"),
     ("e1/sie-oder-du-3", [f"01-00.54.03_sie_oder_du_{k}.mp3" for k in range(1, 9)], "Sie oder du?", 3, "Einheit 1 | Station 7"),
-    ("e1/zahlendiktat", "01-05.71.00_zahlendiktat.mp3", "Zahlendiktat", 0, "Einheit 1"),
+    ("e1/zahlendiktat", [f"01-05.71.00_zahlendiktat_{b}.mp3" for b in "ABCDEFGHIJ"], "Zahlendiktat 0–20", 0, "Einheit 1"),
     ("e2/zahlendiktat", [f"02-09.71.00_zahlendiktat_{b}.mp3" for b in "ABCDEFGHIJ"], "Zahlendiktat 20–100", 0, "Einheit 2"),
 ]
 

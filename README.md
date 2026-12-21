@@ -6,7 +6,7 @@ Hörspuren zum Brückenkurs Alpha–A1, Einheit 1 und 2. Jede Seite zeigt ihre T
 |---|---|
 | `/e1/dialoge-1` … `-3` | Dialoge «Hallo! – Guten Tag!», Stufe 1–3 |
 | `/e1/sie-oder-du-1` … `-3` | Station 7 «Sie oder du?», Stufe 1–3 |
-| `/e1/zahlendiktat` | Hausaufgabe Zahlendiktat |
+| `/e1/zahlendiktat` | Hausaufgabe Zahlendiktat 0–20, ein Track pro Buchstabe |
 | `/e2/zahlendiktat` | Hausaufgabe Zahlendiktat 20–100, ein Track pro Buchstabe |
 
 Neu erzeugen: `python3 build_web.py` (liest die fertigen mp3 aus dem Materialordner). Statische Seite, Deployment über Vercel, Domain intro.stationen.ch.
