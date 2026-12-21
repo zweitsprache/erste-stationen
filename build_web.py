@@ -77,7 +77,7 @@ def punkte(n): return "●" * n + "○" * (3 - n) if n else ""
 def seite(titel, inhalt, kopf=None, stufe=0, ort=""):
     punkte_ = f'<div class="stufe">{punkte(stufe)}</div>' if stufe else ""
     return f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(titel)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Stationen Intro | {html.escape(titel)}</title>
 <link rel="stylesheet" href="/stil.css"></head><body><header><div>{MENUE}<div class="ort">{ort}{punkte_}</div><img src="/logo.svg" alt=""></div></header><main>
 <h1>{html.escape(kopf or titel)}</h1>{inhalt}</main></body></html>"""
 
@@ -115,5 +115,5 @@ if __name__ == "__main__":
         d = HIER / pfad; d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(player(titel, stufe, dateien, ort, zwischentitel="/dialoge-" in pfad, namen=NAMEN.get(pfad)))
         listen.setdefault(f"Einheit {pfad[1]}", []).append(f'<li><a href="/{pfad}/"><span>{html.escape(titel)}</span><span class="stufe">{punkte(stufe)}</span></a></li>')
-    (HIER / "index.html").write_text(seite("Erste Stationen · Audios", "".join(f"<h2>{e}</h2><ul>{''.join(z)}</ul>" for e, z in listen.items()), kopf="Audios"))
+    (HIER / "index.html").write_text(seite("Audios", "".join(f"<h2>{e}</h2><ul>{''.join(z)}</ul>" for e, z in listen.items())))
     print(f"ok: {len(AUDIOS)} Player-Seiten")
