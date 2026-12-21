@@ -15,6 +15,7 @@ h2 { font-size: 16px; line-height: 1.2; margin: 24px 0 8px; padding-bottom: 5px;
 h1 + h2 { margin-top: 16px; } h1 + .spur { margin-top: 12px; }
 .spur { display: flex; align-items: center; gap: 12px; height: 43px; border-bottom: 1px solid #DCE3EA; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .nr { flex: none; width: 22px; text-align: center; font-weight: 700; font-size: 18px; }
+.nr.name { width: 66px; text-align: left; font-size: 16px; font-weight: 600; }
 .klein { width: 32px; height: 32px; } .klein svg { width: 19px; height: 19px; }
 ul { list-style: none; padding: 0; margin: 0; }
 li a { display: flex; justify-content: space-between; align-items: center; height: 48px; border-bottom: 1px solid #DCE3EA; color: inherit; text-decoration: none; font-size: 18px; }
