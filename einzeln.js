@@ -1,0 +1,29 @@
+// Eine Audiospur in Teilen: oben alles hören, darunter jedes Wort, jeden Satz, jedes Gespräch einzeln. Es wird nichts gespeichert.
+const main = document.querySelector('main'), ton = new Audio(), svg = d => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`, PLAY = svg('<path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/>'), PAUSE = svg('<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>');
+const linie = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PERSON = '<svg class="ava" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><g transform="translate(9.6 9) scale(1.2)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g></svg>';   // wie im Buch (buch_basis.py, AVATAR)
+const T = SPUR.teile, wort = x => `<span class="wort">${x.a ? `<span class="${x.fa || x.a}">${x.a}</span> ` : ''}${x.dazu ? `<small>${x.w}</small><span>${x.dazu}</span>` : `<span>${x.w}</span>`}</span>`, satz = x => `<span class="satz">${x.w}</span>`, taste = (innen, k = '', label = '') => `<button class="karte teil ${k}"${label ? ` aria-label="${label}"` : ''}>${innen}</button>`;
+const sinn = t => t.replace(/([.!?]|[^ .!?]+ [^ .!?]+,) /g, '$1|').split('|').map(x => `<span>${x}</span>`).join(' ');   // neue Zeile nach einem Satzzeichen, nicht mitten im Satz und nicht nach «Nein,»
+const BAU = {
+  woerter: () => `<div class="reihen">${T.map(x => taste(`<b>${x.nr}</b><img src="${x.bild}" alt=""${/\/foto_/.test(x.bild) ? ' class="foto"' : /\/anschnitt_/.test(x.bild) ? ' class="anschnitt"' : ''}>${wort(x)}`, 'mitfoto')).join('')}</div>`,
+  zahlen: () => `<div class="ziffern">${T.map(x => taste(`<span class="zahl">${x.z}</span><span>${x.w}</span>`)).join('')}</div>`,
+  worte: () => `<div class="reihen${T.length === 8 ? ' zwei' : ''}">${T.map(x => taste((x.grad == null ? '' : linie(`<g transform="rotate(${x.grad} 12 12)"><path d="M4 12h16M13 5l7 7-7 7"/></g>`)) + satz(x))).join('')}</div>`,
+  dialog: () => `<div class="reihen">${T.map(x => taste(`${x.p ? `<img src="${x.p}" alt="">` : PERSON}<span class="sprechblase">${sinn(x.w)}</span>`, 'turn ' + x.f)).join('')}</div>`,
+  gespraeche: () => `<div class="reihen">${T.map(x => taste(`<b>${x.nr}</b><img class="foto" src="${x.p}" alt=""><span class="wort">${x.w}</span>`, 'mitfoto')).join('')}</div>`,
+  geschichte: () => T.map((s, i) => `<section>${taste(`<img src="${s.bild}" alt="">`, 'szenenbild', `Bild ${i + 1} hören`)}<div class="reihen">${s.saetze.map(x => taste(satz(x))).join('')}</div></section>`).join('') };
+document.querySelector('header').innerHTML = `<a class="zurueck" href="${SPUR.zurueck}" aria-label="Zurück">${linie('<path d="M15 5l-7 7 7 7"/>')}</a><h1>${SPUR.titel}</h1><img src="../../bilder/logo.svg" alt="Stationen">`;
+main.innerHTML = `<button class="karte wahl spur alles"><span class="links">${PLAY}</span><span class="nummer">${AUDIO}${SPUR.nr}</span><i></i></button><div class="inhalt art-${SPUR.art}">${BAU[SPUR.art]()}</div>`;
+// Was ein Teil spielt: [Ton, welche Taste dabei leuchtet]. Das Bild einer Geschichte spielt alle Sätze dazu
+const alles = main.querySelector('.alles'), balken = alles.querySelector('i'), tasten = [...main.querySelectorAll('.teil')], liste = tasten.map(() => []);
+if (SPUR.art === 'geschichte') { let n = 0; T.forEach(s => { const b = n++; s.saetze.forEach(x => { liste[n] = x.toene.map(t => [t, n]); liste[b].push(...liste[n]); n++; }); }); } else T.forEach((x, i) => liste[i] = x.toene.map(t => [t, i]));
+let lauf = 0, ganz = false;
+const leuchte = i => tasten.forEach((b, j) => b.classList.toggle('an', j === i)), zeige = () => { const an = ganz && !ton.paused; alles.querySelector('.links').innerHTML = an ? PAUSE : PLAY; alles.setAttribute('aria-label', `${an ? 'Anhalten' : 'Alles hören'}: ${SPUR.nr}, ${SPUR.titel}`); };
+const ende = () => { lauf++; ganz = false; balken.style.removeProperty('width'); leuchte(-1); zeige(); };
+const spiele = async l => { ton.pause(); ende(); const n = lauf; for (const [k, [t, i]] of l.entries()) { if (k) await new Promise(r => setTimeout(r, 350)); if (n !== lauf) return; leuchte(i); ton.src = t; const fertig = new Promise(r => ton.addEventListener('ended', r, { once: true })); try { await ton.play(); } catch { if (n === lauf) ende(); return; } await fertig; if (n !== lauf) return; } ende(); };
+tasten.forEach((b, i) => b.onclick = () => spiele(liste[i]));
+alles.onclick = () => { if (ganz) return ton.paused ? ton.play() : ton.pause(); ton.pause(); ende(); ganz = true; ton.src = SPUR.ton; ton.play().catch(ende); };
+ton.onplay = ton.onpause = zeige; ton.ontimeupdate = () => { if (ganz && ton.duration) balken.style.width = ton.currentTime / ton.duration * 100 + '%'; }; ton.addEventListener('ended', () => { if (ganz) ende(); }); zeige();
+// Lange Wörter etwas kleiner, nie zweizeilig
+const passe = () => main.querySelectorAll('.wort, .ziffern .teil > span:last-child').forEach(w => { w.style.fontSize = ''; const l = w.matches('.wort') ? w.clientWidth : w.parentElement.clientWidth - 8; let g = parseFloat(getComputedStyle(w).fontSize); while (w.scrollWidth > l && g > 11) w.style.fontSize = --g + 'px'; });
+const blasen = () => main.querySelectorAll('.sprechblase').forEach(b => { b.style.width = ''; b.classList.remove('lang'); if ([...b.children].some(x => x.offsetHeight > 30)) b.classList.add('lang'); const r = document.createRange(); r.selectNodeContents(b); b.style.width = Math.ceil(r.getBoundingClientRect().width) + 32 + 'px'; });   // so breit wie der Text, auch bei zwei Zeilen
+const richte = () => { passe(); blasen(); }; document.fonts?.ready.then(richte); addEventListener('resize', richte);

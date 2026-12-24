@@ -1,1 +1,86 @@
-{ "cleanUrls": true, "trailingSlash": true }
+{
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/:e([1-8])/A",
+      "destination": "/:e/a/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/A/",
+      "destination": "/:e/a/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/A:n(\\d+)",
+      "destination": "/:e/a:n/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/A:n(\\d+)/",
+      "destination": "/:e/a:n/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/U",
+      "destination": "/:e/u/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/U/",
+      "destination": "/:e/u/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/U:n(\\d+)",
+      "destination": "/:e/u:n/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/U:n(\\d+)/",
+      "destination": "/:e/u:n/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S",
+      "destination": "/:e/s/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S/",
+      "destination": "/:e/s/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S:n(\\d+)",
+      "destination": "/:e/s:n/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S:n(\\d+)/",
+      "destination": "/:e/s:n/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S:n(\\d+)/V",
+      "destination": "/:e/s:n/v/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S:n(\\d+)/V/",
+      "destination": "/:e/s:n/v/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S:n(\\d+)/:st([1-3])",
+      "destination": "/:e/s:n/:st/",
+      "permanent": false
+    },
+    {
+      "source": "/:e([1-8])/S:n(\\d+)/:st([1-3])/",
+      "destination": "/:e/s:n/:st/",
+      "permanent": false
+    }
+  ]
+}

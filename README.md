@@ -10,3 +10,7 @@ Hörspuren zum Brückenkurs Alpha–A1, Einheit 1 und 2. Jede Seite zeigt ihre T
 | `/e2/zahlendiktat` | Hausaufgabe Zahlendiktat 20–100, ein Track pro Buchstabe |
 
 Neu erzeugen: `python3 build_web.py` (liest die fertigen mp3 aus dem Materialordner). Statische Seite, Deployment über Vercel, Domain intro.stationen.ch.
+
+## Mobile Lernumgebung (`/`, `/1` bis `/8`)
+
+Startseite, Audios zum Buch (`/3/a2`), Übungen (`/3/u5`) und Stationen (`/3/s15`). Die Dateien kommen fertig aus dem Ordner `mobile` (`python3 mobile/veroeffentlichen.py ZIELORDNER`), hier nicht von Hand ändern. Die Umleitungen in `vercel.json` nehmen dieselben Adressen auch in Grossbuchstaben an, für kleine QR-Codes.
