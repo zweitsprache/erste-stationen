@@ -4,7 +4,7 @@
 // Aufgaben zum Wählen: { w: ganzer Satz, r: richtig, x: [falsch], f: Zeile mit _ als Lücke, text, gross, bild, p: Porträt, tafel: [[…]], vor: [Töne vor der Antwort], ton: Ton nach der Antwort }
 const T = KACHEL.trainings; let W, S, ARTIKEL, POOL, aktuell;
 const setze = t => { const q = KACHEL.pools?.[t?.pool] || KACHEL; if (!q.woerter || W === q.woerter) return; W = q.woerter; S = q.szenen; POOL = q.silben ? W.filter(x => x.s?.length > 1) : W; ARTIKEL = ['der', 'das', 'die', 'ein', 'eine'].filter(a => W.some(x => art(x) === a)); };   // ARTIKEL: was in dieser Kachel vorkommt
-const main = document.querySelector('main'), kopf = document.querySelector('header'), fuss = document.body.appendChild(document.createElement('footer')), RUNDE = 8;
+const main = document.querySelector('main'), kopf = document.querySelector('header'), fuss = document.body.appendChild(document.createElement('footer')), stand = document.createElement('div'), RUNDE = 8; stand.className = 'stand'; kopf.after(stand);   // Fortschritt steht oben (stand) und unten (fuss)
 const ico = (d, b = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${b}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const JA = ico('M5 12.5l4.5 4.5L19 7.5', 3), NEIN = ico('M6 6l12 12M18 6L6 18', 3), PFEIL = ico('M5 12h14M13 6l6 6-6 6'), ZURUECK = ico('M15 5l-7 7 7 7'), NOCHMAL = ico('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5');
 const mische = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -53,13 +53,18 @@ async function spieleAlle(l, dabei) {   // true: alles bis zum Schluss gespielt.
 // Keine sichtbare Anweisung (Wunsch vom 23.12.2026), die Frage bleibt für Vorleseprogramme. Gefüllt ist immer nur der Knopf, der als Nächstes dran ist
 const rahmen = (t, antworten, art = '', oben = '', tonDa = true) => { main.ariaLabel = t.frage; main.innerHTML = `${oben}<div class="antworten ${art}">${antworten.join('')}</div><div class="knoepfe"><button class="knopf ton voll" aria-label="Hören"${tonDa ? '' : ' disabled'}>${PIK.hoeren}</button><button class="knopf voll weiter" aria-label="Weiter" disabled>${PFEIL}</button></div>`; passe(); herein(); return main.querySelector('.ton'); };
 let geloest = () => {};   // füllt das nächste Feld im Balken
-const weiter = (fehler, fertig) => { geloest(!fehler); const [h, b] = main.querySelectorAll('.knopf'); h.disabled = false; h.classList.remove('voll'); b.disabled = false; b.onclick = () => fertig(!fehler); bewege(b.firstElementChild, [{ transform: 'none' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 500, 250); };
+const weiter = (fehler, fertig) => { geloest(!fehler); const [h, b] = main.querySelectorAll('.knopf'); h.disabled = false; b.onclick = () => fertig(!fehler);
+  // Gesperrt, solange das Audio zur richtigen Antwort läuft. Bleibt der Ton 3 Sekunden stehen (schlechtes Netz, Anruf), geht es trotzdem weiter
+  const frei = () => { h.classList.remove('voll'); b.disabled = false; bewege(b.firstElementChild, [{ transform: 'none' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 500, 100); };
+  queueMicrotask(() => { if (!h.classList.contains('an')) return frei(); let stelle = '', seit = Date.now();
+    const uhr = setInterval(() => { const jetzt = ton.src + ton.currentTime; if (jetzt !== stelle) { stelle = jetzt; seit = Date.now(); } if (!b.isConnected) clearInterval(uhr); else if (!h.classList.contains('an') || Date.now() - seit > 3000) { clearInterval(uhr); frei(); } }, 50); }); };
 const falsch = b => { b.classList.add('falsch', 'nein'); b.insertAdjacentHTML('beforeend', `<span class="marke">${NEIN}</span>`); b.disabled = true; };
 const richtig = (b, x, text = JA, mitFoto = true) => { const vorher = b.querySelector('img, .zahl')?.getBoundingClientRect(); b.className = 'karte richtig' + (mitFoto ? ' mit' : ''); b.innerHTML = `${mitFoto ? foto(x) : ''}${wort(x)}<span class="marke">${text}</span>`; b.setAttribute('aria-label', ganz(x)); b.onclick = () => spiele(x); passe();
   if (mitFoto && vorher) { const e = b.querySelector('img, .zahl'), n = e.getBoundingClientRect(); bewege(e, [{ transform: `translate(${(vorher.left + vorher.right - n.left - n.right) / 2}px, 0) scale(${vorher.height / n.height})` }, { transform: 'none' }], 320); bewege(b.querySelector('.wort'), [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], 260, 120); }
 };
 const restWeg = l => l.forEach(b => { if (!b.classList.contains('richtig')) { b.disabled = true; b.classList.add('weg'); } });
 const kurzFalsch = b => { falsch(b); setTimeout(() => { b.classList.remove('falsch', 'nein'); b.querySelector('.marke').remove(); b.disabled = false; }, 600); };
+const geschafft = e => { e.classList.add('geschafft'); e.insertAdjacentHTML('beforeend', `<span class="marke">${JA}</span>`); bewege(e.lastElementChild, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], 260, 260); };   // der ganze Satz oder das ganze Wort steht richtig da
 const gruen = (b, text = JA) => { b.classList.remove('falsch', 'nein'); b.classList.add('richtig'); b.insertAdjacentHTML('beforeend', `<span class="marke">${text}</span>`); };
 const fuelle = (luecke, innen, von) => { const a = von.querySelector('.wort').getBoundingClientRect(); luecke.outerHTML = `<span class="neu">${innen}</span>`; const e = main.querySelector('.neu'), z = e.getBoundingClientRect(); e.className = 'da'; bewege(e, [{ transform: `translate(${(a.left + a.right - z.left - z.right) / 2}px, ${(a.top + a.bottom - z.top - z.bottom) / 2}px)` }, { transform: 'none' }], 320); };   // die Antwort fliegt von der Karte in die Lücke
 function waehlen(x, liste, fertig, ziel = x, treffer = b => richtig(b, x, JA, !b.querySelector('.wort')), danach = () => spiele(x)) {
@@ -125,7 +130,7 @@ const ARTEN = {
       if (i !== x.viel) { fehler++; return kurzFalsch(b); }
       f.style.height = f.offsetHeight + 'px'; const vorher = k.map(e => e.getBoundingClientRect()); b.remove(); f.classList.add('fertig');
       k.forEach((e, j) => { if (e === b) return; e.disabled = true; const n = e.getBoundingClientRect(); bewege(e, [{ transform: `translate(${vorher[j].left - n.left}px, ${vorher[j].top - n.top}px)` }, { transform: 'none' }], 380); });
-      weiter(fehler, fertig); spiele(x);
+      geschafft(f); weiter(fehler, fertig); spiele(x);
     });
   },
   folge(x, t, fertig) {   // Szene hören, dann die Sätze der Reihe nach antippen. Zum Schluss die drei Bilder
@@ -160,19 +165,25 @@ const ARTEN = {
   },
   wahl(x, t, fertig) {   // oben eine Frage (Satz, Foto, Person, Tafel, Uhrzeit), unten zwei bis vier Antworten: Wörter, Sätze oder Fotos. Mit t.ton hört man zuerst etwas
     const l = mische([x.r, ...mische(x.x).slice(0, 3)]), bilder = /\.jpg$/.test(x.r), zeichen = x.r.startsWith('<'), text = l.map(y => y.replace(/<[^>]+>/g, '')), breit = Math.max(...text.map(y => y.length)), vor = x.vor || [x], hoer = () => spieleAlle(vor);
-    const oben = [x.tafel && `<table class="tafel">${x.tafel.map(z => `<tr>${z.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`, x.p && (x.text ? `<p class="rede"><img class="kopf" src="${x.p}" alt=""><span class="satz">${x.text}</span></p>` : `<div class="portraet"><img src="${x.p}" alt=""></div>`), !x.p && x.text && `<p class="frage-zeile satz">${x.text}</p>`, x.bild && bild(x), x.zeichen && `<div class="zeichen">${x.zeichen}</div>`, x.gross && `<p class="gross">${x.gross}</p>`, x.f && `<p class="zeile${x.f.length > 17 ? ' satzzeile' : ''}"><span>${x.f.replace('_', LUECKE)}</span></p>`].filter(Boolean).join('');
+    const frage = !x.p && /\?/.test(x.text || '') && x.text;   // eine echte Frage steht ganz oben, statt der allgemeinen Anweisung und ohne Wiederholung darunter
+    const oben = [x.tafel && `<table class="tafel">${x.tafel.map(z => `<tr>${z.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`, x.p && (x.text ? `<p class="rede"><img class="kopf" src="${x.p}" alt=""><span class="satz">${x.text}</span></p>` : `<div class="portraet"><img src="${x.p}" alt=""></div>`), !x.p && x.text && !frage && `<p class="frage-zeile satz">${x.text}</p>`, x.bild && bild(x), x.zeichen && `<div class="zeichen">${x.zeichen}</div>`, x.gross && `<p class="gross">${x.gross}</p>`].filter(Boolean).join(''), mitLuecke = innen => `<span>${x.f.replace(/_([.?!]?)/, (_, p) => p ? `<span class="schluss">${innen}${p}</span>` : innen)}</span>`, lueckensatz = x.f ? `<p class="zeile lueckensatz${/_\p{L}/u.test(x.f) ? ' wortteil' : ''}">${mitLuecke(LUECKE)}</p>` : '', buehne = x.f && x.bild && !x.tafel && !x.p && !x.text && !x.gross ? bild(x) : oben && `<div class="oben">${oben}</div>`;   // der Lückensatz steht unter der Bühne, nicht im Rahmen
     const kurze = zeichen || breit <= (l.length === 3 ? 7 : 13);   // drei lange Antworten stehen untereinander, sonst bliebe eine Karte allein
-    const knopf = rahmen(t, l.map(y => bilder ? karte(img(y), /figur_/.test(y) ? 'figur' : '', 'button', 'Foto') : karte(`<span class="${kurze ? 'wort' : 'satz'}">${y}</span>`)), bilder ? '' : kurze ? 'worte' + (l.length === 3 ? ' drei' : '') : 'saetze', `<div class="oben">${oben}</div>`, !!t.ton);
-    const z = main.querySelector('.oben .zeile'); if (z) { const h = z.offsetHeight, leer = z.innerHTML; z.innerHTML = `<span>${x.f.replace('_', `<span class="da">${x.r}</span>`)}</span>`; z.style.minHeight = Math.max(h, z.offsetHeight) + 'px'; z.innerHTML = leer; }   // Platz für die Antwort freihalten, damit nichts springt
-    knopf.onclick = () => t.ton && main.querySelector('.weiter').disabled ? hoer() : spieleAlle(x.vor ? [...x.vor, ...(x.ton ? [x] : [])] : [x]);
-    waehlen(x, l, fertig, x.r, b => { gruen(b); const o = main.querySelector('.oben .luecke'); if (o) { b.querySelector('.satz')?.classList.add('wort'); fuelle(o, x.r, b); b.querySelector('.satz')?.classList.remove('wort'); } }, () => x.ton ? spiele(x) : 0); t.ton ? hoer() : stopp();
+    const knopf = rahmen(frage ? { ...t, frage } : t, l.map(y => bilder ? karte(img(y), /figur_/.test(y) ? 'figur' : '', 'button', 'Foto') : karte(`<span class="${kurze ? 'wort' : 'satz'}">${y}</span>`)), bilder ? '' : kurze ? 'worte' + (l.length === 3 ? ' drei' : '') : 'saetze', buehne + lueckensatz, !!t.ton);
+    const zl = main.querySelector('.lueckensatz'); if (zl) { const leer = zl.innerHTML, hoch = () => zl.firstElementChild.offsetHeight, setz = w => { zl.style.setProperty('--luecke', w + 'px'); return hoch(); };
+      if (zl === main.firstElementChild) {   // allein im Rahmen: so gross wie die anderen Wörter im Rahmen, wenn alle Sätze der Übung auf eine Zeile passen
+        const passt = () => W.every(y => !y.f || [y.r, ...y.x].every(w => { zl.innerHTML = `<span>${y.f.replace('_', `<span class="da mass">${w}</span>`)}</span>`; return hoch() < parseFloat(getComputedStyle(zl).fontSize) * 1.8; }));
+        for (const g of ['gross', 'mittel', '']) { zl.classList.remove('gross', 'mittel'); if (g) zl.classList.add(g); if (!g || passt()) break; } zl.innerHTML = leer; }
+      let breite = Math.ceil(Math.max(...[x.r, ...x.x].map(w => { zl.innerHTML = `<span class="da mass">${w}</span>`; return zl.firstChild.getBoundingClientRect().width; }))); zl.innerHTML = leer; const niedrig = setz(44); while (setz(breite) > niedrig && breite > 48) breite -= 4; }   // die Linie ist so lang wie die längste Antwort (verrät nichts), aber nie so lang, dass sie allein auf eine neue Zeile rutscht
+    const z = main.querySelector('.lueckensatz'); if (z) { const h = z.offsetHeight, leer = z.innerHTML; z.innerHTML = mitLuecke(`<span class="da">${x.r}</span>`); z.style.minHeight = Math.max(h, z.offsetHeight) + 'px'; z.innerHTML = leer; }   // Platz für die Antwort freihalten, damit nichts springt
+    knopf.onclick = () => t.ton && !main.querySelector('.weiter').onclick ? hoer() : spieleAlle(x.vor ? [...x.vor, ...(x.ton ? [x] : [])] : [x]);
+    waehlen(x, l, fertig, x.r, b => { gruen(b); const o = main.querySelector('.lueckensatz .luecke'); if (o) { b.querySelector('.satz')?.classList.add('wort'); fuelle(o, x.r, b); b.querySelector('.satz')?.classList.remove('wort'); } }, () => x.ton ? spiele(x) : 0); t.ton ? hoer() : stopp();
   },
   legen(x, t, fertig) {   // Wörter der Reihe nach antippen, oben entsteht der Satz. Der Punkt und der grosse Anfang zeigen, wo er aufhört und beginnt
     const l = mische(x.teile); let n = 0, fehler = 0; if (l.every((y, i) => y === x.teile[i])) l.reverse();
     rahmen(t, l.map(y => karte(`<span class="satz wort">${y}</span>`)), 'teile', `<p class="legen">${x.teile.map(y => `<span class="luecke">${y}</span>`).join(' ')}</p>`, !!t.ton).onclick = () => spiele(x);
     const satz = main.querySelector('.legen'); satz.style.minHeight = satz.offsetHeight + 'px';   // springt nicht, wenn der fertige Satz knapp auf eine Zeile weniger passt
     const k = [...main.querySelectorAll('.antworten .karte')];
-    k.forEach((b, i) => b.onclick = () => { if (l[i] !== x.teile[n]) { fehler++; return kurzFalsch(b); } b.onclick = null; b.disabled = true; fuelle(main.querySelector('.legen .luecke'), l[i], b); b.classList.add('benutzt'); if (++n === x.teile.length) { weiter(fehler, fertig); spiele(x); } });
+    k.forEach((b, i) => b.onclick = () => { if (l[i] !== x.teile[n]) { fehler++; return kurzFalsch(b); } b.onclick = null; b.disabled = true; fuelle(main.querySelector('.legen .luecke'), l[i], b); b.classList.add('benutzt'); if (++n === x.teile.length) { geschafft(satz); weiter(fehler, fertig); spiele(x); } });
     t.ton ? spiele(x) : stopp();
   },
   buchstabe(x, t, fertig) {   // ein Buchstabe fehlt. Zur Auswahl stehen ähnliche: Vokale bei Vokalen, sonst Konsonanten
@@ -185,7 +196,7 @@ const ARTEN = {
     const w = [...x.w], klein = x.w.toLowerCase(), l = mische([...w, ...(t.ton ? [] : mische([...'aeiournstlmdk'].filter(c => !klein.includes(c))).slice(0, 2))]); let n = 0, fehler = 0;
     rahmen(t, l.map(c => karte(`<span class="wort">${c}</span>`)), 'tasten', bild(x) + zeile(`<span class="buchstaben">${LUECKE.repeat(w.length)}</span>`), !!t.ton).onclick = () => spiele(x);
     const k = [...main.querySelectorAll('.antworten .karte')];
-    k.forEach((b, i) => b.onclick = () => { if (l[i] !== w[n]) { fehler++; return kurzFalsch(b); } b.onclick = null; b.disabled = true; fuelle(main.querySelector('.luecke'), l[i], b); b.classList.add('benutzt'); if (++n === w.length) { restWeg(k.filter(c => !c.classList.contains('benutzt'))); weiter(fehler, fertig); spiele(x); } });
+    k.forEach((b, i) => b.onclick = () => { if (l[i] !== w[n]) { fehler++; return kurzFalsch(b); } b.onclick = null; b.disabled = true; fuelle(main.querySelector('.luecke'), l[i], b); b.classList.add('benutzt'); if (++n === w.length) { geschafft(main.querySelector('.zeile')); restWeg(k.filter(c => !c.classList.contains('benutzt'))); weiter(fehler, fertig); spiele(x); } });
     t.ton ? spiele(x) : stopp();
   } };
 
@@ -196,7 +207,8 @@ const jeArtikel = () => { const l = mische(ARTIKEL); return Array.from({ length:
 const zaehlen = () => { const r = mische(W.slice(0, -4)).slice(0, 4), v = mische(W.slice(4).filter(x => !r.includes(x))).slice(0, 4); return [...v.map(x => [x, false]), ...r.map(x => [x, true])]; };   // viermal vorwärts, dann viermal rückwärts zählen
 const gemischt = () => { const g = [1, 2, 3, 4].map(n => mische(W.filter(x => x.s.length === n))).filter(l => l.length), r = []; while (r.length < Math.min(RUNDE, W.length)) for (const l of mische(g)) if (l.length && r.length < RUNDE) r.push(l.pop()); return mische(r); };   // nicht nur Wörter mit zwei Silben
 const wuerfeln = t => { const l = [], schon = new Set(), m = mische(t.mix); for (let i = 0; l.length < 10 && i < 60; i++) { const q = m[i % m.length]; setze(q); const x = mische((q.art === 'silbe' || q.art === 'bauen' ? POOL : W).filter(y => !schon.has(y.w)))[0]; if (x) { schon.add(x.w); lade(x); l.push([x, undefined, q]); } } return l; };   // zehn Aufgaben aus allen Kacheln der Einheit, keine zweimal
-const oben = (links, name, felder = 0) => { kopf.innerHTML = `${links}<h1>${name}</h1><img src="${KACHEL.logo}" alt="Stationen">`; fuss.innerHTML = felder ? `<div class="balken" aria-hidden="true">${'<i></i>'.repeat(felder)}</div>` : ''; };
+const oben = (links, name, felder = 0) => { kopf.innerHTML = `${links}<h1>${name}</h1><img src="${KACHEL.logo}" alt="Stationen">`; stand.innerHTML = fuss.innerHTML = felder ? `<div class="balken" aria-hidden="true">${'<i></i>'.repeat(felder)}</div>` : ''; };
+const feldVoll = () => [stand, fuss].forEach(e => e.querySelector('i:not(.voll)')?.classList.add('voll'));
 // Was in einer Runde drankommt. Ohne Eintrag: acht Wörter
 const RUNDEN = {
   suchen: () => jeArtikel().map(x => [x]), reihe: () => zaehlen(), gemischt: t => wuerfeln(t), klopfen: () => gemischt().map(x => [x]), zuviel: () => ziehe(RUNDE).map(x => [x]),
@@ -205,18 +217,17 @@ const RUNDEN = {
   folge: () => [...S.map((_, i) => [{ szene: i }]), ...(mitBild() ? [[{}]] : [])] };
 const start = i => { const h = '#' + (i + 1); if (location.hash !== h) history[location.hash ? 'replaceState' : 'pushState'](null, '', h); training(i); };   // direkt im Tippen starten, sonst bleibt das iPhone stumm
 function training(i) {
-  const t = T[i], nochmals = new Set(); setze(t); const l = t.laengen ? ziehe(t.laengen.length).map((x, j) => [x, t.laengen[j]]) : RUNDEN[t.art]?.(t) ?? ziehe(RUNDE).map(x => [x]), dran = l.flatMap(a => a[0].drei || a[0].saetze || a[0]); let jetzt;
+  if (window.EIGEN?.[T[i].art]) return EIGEN[T[i].art](T[i]);   // Übung mit eigenem Ablauf (uhr.js)
+  const t = T[i], nochmals = new Set(); setze(t); const l = t.laengen ? ziehe(t.laengen.length).map((x, j) => [x, t.laengen[j]]) : RUNDEN[t.art]?.(t) ?? ziehe(RUNDE).map(x => [x]); let jetzt;
   oben(`<button class="zurueck" aria-label="Zurück">${ZURUECK}</button>`, t.name, l.length); kopf.querySelector('.zurueck').onclick = () => history.back();
-  geloest = ok => { if (ok || nochmals.has(jetzt)) fuss.querySelector('i:not(.voll)')?.classList.add('voll'); };   // ein Feld pro Wort. War etwas falsch, füllt es sich erst, wenn das Wort wiederkommt
-  const naechste = () => { const a = aktuell = l.shift(); jetzt = a?.[0]; if (!a) return ende(i, dran); const q = a[2] || t; setze(q); ARTEN[q.art](a[0], q, ok => { if (!ok && !nochmals.has(a[0])) { nochmals.add(a[0]); l.push(a); } naechste(); }, a[1]); };   // was falsch war, kommt am Schluss einmal wieder
+  geloest = ok => { if (ok || nochmals.has(jetzt)) feldVoll(); };   // ein Feld pro Wort. War etwas falsch, füllt es sich erst, wenn das Wort wiederkommt
+  const naechste = () => { const a = aktuell = l.shift(); jetzt = a?.[0]; if (!a) return ende(i); const q = a[2] || t; setze(q); ARTEN[q.art](a[0], q, ok => { if (!ok && !nochmals.has(a[0])) { nochmals.add(a[0]); l.push(a); } naechste(); }, a[1]); };   // was falsch war, kommt am Schluss einmal wieder
   naechste();
 }
-function ende(i, dran) {   // die geübten Wörter zum Anhören, dann noch einmal oder weiter
-  stopp(); const n = T[i + 1], g = !T[i].mix && mitBild(), zeilig = !g && dran.some(x => !x.bild && kurz(x) == null || x.r || x.teile || x.p), m = T[i].mix || zeilig ? dran : S ? W : [...dran, ...mische(W)], l = g ? S.map((_, i) => i) : [...new Map((zeilig && S && !T[i].mix ? W : m).filter(x => x.ton).map(x => [x.w, x])).values()].slice(0, !zeilig ? 8 : innerHeight < 600 ? 4 : innerHeight < 700 ? 5 : 6);
-  main.ariaLabel = ''; main.innerHTML = `<h2 class="frage">${PIK.gut}Fertig!</h2><div class="liste ${g ? 'szenen' : zeilig ? 'saetze' : ''}">${l.map(x => g ? szenenkarte(x, kernsatz(x)) : zeilig ? karte(`<span class="satz">${ganz(x)}</span>`) : karte(foto(x) + wort(x))).join('')}</div><div class="knoepfe"><button class="knopf" aria-label="Noch einmal">${NOCHMAL}</button>${n ? `<button class="knopf voll" aria-label="Weiter: ${n.name}">${PFEIL}</button>` : ''}</div>`; passe(); herein();
-  const li = main.querySelector('.liste.saetze'); while (li?.children.length > 2 && li.lastChild.offsetTop + li.lastChild.offsetHeight > li.offsetTop + li.offsetHeight + 1) li.lastChild.remove();   // lange Sätze: nur so viele, wie Platz haben
+function ende(i) {   // nur «Fertig!», dann noch einmal oder weiter
+  stopp(); const n = T[i + 1];
+  main.ariaLabel = ''; main.innerHTML = `<h2 class="frage">${PIK.gut}Fertig!</h2><div class="knoepfe"><button class="knopf" aria-label="Noch einmal">${NOCHMAL}</button>${n ? `<button class="knopf voll" aria-label="Weiter: ${n.name}">${PFEIL}</button>` : ''}</div>`; passe(); herein();
   const k = main.querySelectorAll('.knopf'); k[0].onclick = () => start(i); if (n) k[1].onclick = () => start(i + 1);
-  const z = [...main.querySelectorAll('.liste .karte')]; z.forEach((b, j) => b.onclick = async () => { z.forEach(y => y.classList.remove('an')); b.classList.add('an'); if (await spieleAlle(g ? saetze(j) : [l[j]])) b.classList.remove('an'); });
 }
 function auswahl() {
   stopp(); oben(KACHEL.zurueck ? `<a class="zurueck" href="${KACHEL.zurueck}" aria-label="Zurück">${ZURUECK}</a>` : `<b>${KACHEL.einheit}</b>`, KACHEL.titel);
