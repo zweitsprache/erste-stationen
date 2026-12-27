@@ -199,3 +199,28 @@ main > .antworten:not(.szenen, .worte, .saetze):has(> .karte > img) .karte.richt
 @media (max-height: 600px) { .zeile:first-child + .antworten:has(img) .karte { aspect-ratio: auto; height: 70px; } .antworten.worte:has(.boegen):not(.drei) .karte { height: 38px; } }
 .lueckensatz .da { text-align: center; }   /* User, 25.12.2026: das eingesetzte Wort steht in der Mitte der Lücke */
 .lueckensatz.wortteil .da { min-width: 0; padding: 0; }   /* Lücke mitten im Wort (Kopfschmerzen): nach dem Lösen ein Wort ohne Abstand */
+/* Zusätzliche Übungen der Stationen (zusatz.py, 27.12.2026): Nachrichten, Handschrift, Vokal unterstrichen, Aktionspreis, Tabellen mit Kopfzeile */
+.oben:has(.chat, .hand) > .zeichen { width: 100%; } .chat { display: grid; gap: 10px; } .chat > div { display: flex; align-items: center; gap: 10px; } .chat p { flex: 0 1 auto; background: #EEF2F5; border-radius: var(--ecke); padding: 7px 12px; line-height: 1.25; }
+.zeichen .hand { display: grid; justify-items: center; gap: 2px; } .zeichen .hand svg { width: auto; height: auto; max-width: 100%; max-height: 74px; } .zeichen .hand svg:not(:only-child) { max-height: none; justify-self: start; }
+.gross u { text-decoration-thickness: 3px; text-underline-offset: 7px; } .gross small { font-size: 17px; font-weight: 400; margin-right: 14px; } .gross s { font-size: 24px; font-weight: 400; margin-right: 14px; text-decoration-thickness: 2px; }
+.oben:first-child .tafel tr:first-child:has(td:first-child:empty) td { font-weight: 500; } .oben:first-child .tafel:has(td:nth-child(4)) td { padding-inline: 8px; text-align: center; } .oben:first-child .tafel:has(td:nth-child(4)) td:first-child { text-align: left; } .oben:first-child .tafel:has(td:nth-child(5)) td { padding-inline: 4px; font-size: 15px; } .oben:first-child .tafel:has(td:nth-child(5)) td:first-child { padding-left: 8px; }
+main:has(.knoepfe) > .oben:has(.chat, .hand svg:not(:only-child)):first-child { flex: 0 0 auto; }
+.worte .wort:has(> svg[viewBox="0 0 24 10"]) { display: flex; align-items: center; gap: 12px; } .worte .wort > svg[viewBox="0 0 24 10"] { flex: none; width: 34px; height: 14px; }
+.knoepfe:has(> .ton[hidden]) { grid-template-columns: 1fr; } .knoepfe > .ton[hidden] + .knopf { border-left: 0; }
+main:has(.knoepfe) > .oben:first-child:has(> .bild:only-child > [src*="foto_korb"]) { padding: 0; box-shadow: none; } .oben .bild:has(> [src*="foto_korb"]) { flex: 1 1 auto; width: 100%; padding: 0; }
+/* zusatz.py: Lesetext, Alphabet, Zeichen als Antwort */
+.oben:has(.lesetext, .abc) > .zeichen { width: 100%; } main:has(.knoepfe) > .oben:has(.lesetext, .abc):first-child { flex: 0 0 auto; }
+.lesetext { line-height: 1.35; text-align: left; } .lesetext.dialog p { margin: 0; padding-left: 1em; text-indent: -1em; } .zeichen > .lesetext + .frage-zeile, .zeichen > .chat + .frage-zeile { margin-top: 12px; }
+.abc { display: grid; grid-template-columns: repeat(13, 1fr); text-align: center; line-height: 1.5; }
+@media (max-height: 600px) { .lesetext.dialog { font-size: 15px; line-height: 1.25; } }
+.plan { display: grid; gap: 6px; font-size: 14px; line-height: 1.2; } .plan > div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; } .plan > div:first-child, .plan > div:last-child { grid-template-columns: 1fr; justify-items: center; } .plan b { font-weight: 500; padding: 4px 6px; border: 1px solid var(--linie); border-radius: 6px; text-align: center; background: #fff; } .plan i { font-style: normal; min-width: 76px; text-align: center; } .plan svg { width: 22px; height: 22px; display: block; }
+.oben:has(.plan) > .zeichen { width: 100%; } main:has(.knoepfe) > .oben:has(.plan):first-child { flex: 0 0 auto; } .lesetext.mitte { text-align: center; } .lesetext u { text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.worte .wort > svg.muster { width: 48px; height: 20px; } .danach { text-align: center; }
+@media (max-width: 400px) { .oben:first-child .tafel:has(.w) td, .oben:first-child .tafel:has(.w) td:first-child { font-size: 14px; padding-inline: 5px; } } .tafel .w { hyphens: manual; }
+@media (max-height: 600px) { .plan { gap: 2px; font-size: 13px; } .plan b { padding: 2px 6px; } .plan svg { width: 16px; height: 16px; } }
+.antworten .satzzeichen { font-size: 40px; line-height: 1; font-weight: 600; }
+@media (max-height: 600px) { .oben:has(.tafel) + .antworten.saetze .karte { height: auto; min-height: 40px; } }
+@media (max-height: 600px) { .oben:has(.plan, .tafel) + .antworten:has(.karte:nth-child(4)):not(:has(img)) .karte.karte.karte { height: auto; min-height: 36px; } }
+@media (max-height: 600px) { .oben:has(.chat):first-child { padding-block: 4px; } .oben:has(.chat) + .lueckensatz { font-size: 17px; line-height: 1.12; } .oben:has(.chat) + .lueckensatz * { line-height: inherit; } }
+@media (max-width: 340px) { .oben:first-child .tafel:has(td:nth-child(5)) td { font-size: 14px; padding-inline: 2px; } }
+@media (max-height: 660px) { .oben:has(.tafel) + .lueckensatz + .antworten:has(.karte:nth-child(4)) .karte.karte.karte { height: auto; min-height: 38px; } }
