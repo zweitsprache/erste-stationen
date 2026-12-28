@@ -11,7 +11,7 @@ const BAU = {
   dialog: () => `<div class="reihen">${T.map(x => taste(`${x.p ? `<img src="${x.p}" alt="">` : PERSON}<span class="sprechblase">${sinn(x.w)}</span>`, 'turn ' + x.f)).join('')}</div>`,
   gespraeche: () => `<div class="reihen">${T.map(x => taste(`<b>${x.nr}</b><img class="foto" src="${x.p}" alt=""><span class="wort">${x.w}</span>`, 'mitfoto')).join('')}</div>`,
   geschichte: () => T.map((s, i) => `<section>${taste(`<img src="${s.bild}" alt="">`, 'szenenbild', `Bild ${i + 1} hören`)}<div class="reihen">${s.saetze.map(x => taste(satz(x))).join('')}</div></section>`).join('') };
-document.querySelector('header').innerHTML = `<a class="zurueck" href="${SPUR.zurueck}" aria-label="Zurück">${linie('<path d="M15 5l-7 7 7 7"/>')}</a><h1>${SPUR.titel}</h1><img src="../../bilder/logo.svg" alt="Stationen">`;
+document.querySelector('header').innerHTML = `<a class="zurueck" href="${SPUR.zurueck}" aria-label="Zurück">${linie('<path d="M15 5l-7 7 7 7"/>')}</a><h1><b role="img" aria-label="Einheit ${SPUR.nr.split('.')[0]}">${SPUR.nr.split('.')[0]}</b>${SPUR.titel}</h1><img src="../../bilder/logo.svg" alt="Stationen">`;
 main.innerHTML = `<button class="karte wahl spur alles"><span class="links">${PLAY}</span><span class="nummer">${AUDIO}${SPUR.nr}</span><i></i></button><div class="inhalt art-${SPUR.art}">${BAU[SPUR.art]()}</div>`;
 // Was ein Teil spielt: [Ton, welche Taste dabei leuchtet]. Das Bild einer Geschichte spielt alle Sätze dazu
 const alles = main.querySelector('.alles'), balken = alles.querySelector('i'), tasten = [...main.querySelectorAll('.teil')], liste = tasten.map(() => []);
